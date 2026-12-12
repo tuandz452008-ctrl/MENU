@@ -1,58 +1,38 @@
 ```yaml
-name: TQT MOD Dylib Build
+name: TQT MOD Build
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-
-permissions:
-  contents: read
 
 jobs:
   build:
-    name: Build TQT MOD
     runs-on: macos-15
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install ldid
-        run: |
-          brew install ldid
-          which ldid
+      - name: Install dependencies
+        run: brew install ldid
 
       - name: Install Theos
         run: |
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
-      - name: Install iOS SDK
+      - name: Install SDK
         run: |
-          git clone --depth=1 https://github.com/theos/sdks.git /tmp/sdks
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
           mkdir -p "$HOME/theos/sdks"
           cp -R /tmp/sdks/iPhoneOS*.sdk "$HOME/theos/sdks/"
 
-      - name: Check source
-        run: |
-          test -f TQTMenu.mm
-          test -f TQTMenu.h
-          test -f Makefile
+      - name: Build
+        run: make package
 
-      - name: Build Dylib
-        run: |
-          make clean || true
-          make package FINALPACKAGE=1
-
-      - name: Upload artifacts
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: TQT-MOD-Build
-          path: |
-            packages/*.deb
-            .theos/obj/**/*.dylib
+          name: TQT-MOD
+          path: packages/*.deb
           if-no-files-found: warn
-          retention-days: 7
 ```
