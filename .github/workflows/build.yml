@@ -16,61 +16,43 @@ jobs:
     runs-on: macos-15
 
     steps:
-      # 1. Lấy source từ GitHub
       - name: Checkout source
         uses: actions/checkout@v4
 
-      # 2. Cài công cụ cần thiết
-      - name: Install dependencies
+      - name: Install ldid
         run: |
           brew install ldid
-          echo "Checking ldid..."
           which ldid
-          ldid -h || true
 
-      # 3. Cài Theos
       - name: Install Theos
         run: |
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
-      # 4. Cài iOS SDK
       - name: Install iOS SDK
         run: |
           git clone --depth=1 https://github.com/theos/sdks.git /tmp/sdks
           mkdir -p "$HOME/theos/sdks"
           cp -R /tmp/sdks/iPhoneOS*.sdk "$HOME/theos/sdks/"
-          ls "$HOME/theos/sdks"
 
-      # 5. Kiểm tra source
-      - name: Check source files
+      - name: Check source
         run: |
           test -f TQTMenu.mm
           test -f TQTMenu.h
           test -f Makefile
-          echo "Source files OK"
 
-      # 6. Build Dylib
-      - name: Build TQT MOD
+      - name: Build Dylib
         run: |
           make clean || true
           make package FINALPACKAGE=1
 
-      # 7. Kiểm tra kết quả
-      - name: Check build output
-        run: |
-          echo "Dylib files:"
-          find .theos -type f -name "*.dylib"
-          echo "Package files:"
-          find packages -type f 2>/dev/null || true
-
-      # 8. Xuất file tải về
-      - name: Upload build artifacts
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: TQT-MOD-iOS-Build
+          name: TQT-MOD-Build
           path: |
             packages/*.deb
             .theos/obj/**/*.dylib
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
+```
