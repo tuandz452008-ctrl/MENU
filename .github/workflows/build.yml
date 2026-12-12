@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Checkout
@@ -26,15 +26,10 @@ jobs:
           cp -R /tmp/sdks/iPhoneOS*.sdk "$HOME/theos/sdks/"
 
       - name: Build
-        run: |
-          make package
+        run: make package
 
-      - name: Upload result
-        if: always()
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: TQT-MOD-Build
-          path: |
-            .theos/obj/
-            packages/
-          if-no-files-found: warn
+          name: TQT-MOD
+          path: packages/*
