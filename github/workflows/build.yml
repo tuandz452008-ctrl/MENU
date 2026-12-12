@@ -1,0 +1,38 @@
+name: TQT MOD Dylib Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+
+      - name: Install SDK
+        run: |
+          git clone https://github.com/theos/sdks.git /tmp/sdks
+          mkdir -p $HOME/theos/sdks
+          cp -R /tmp/sdks/iPhoneOS*.sdk $HOME/theos/sdks/
+
+      - name: Build Dylib
+        run: |
+          export THEOS=$HOME/theos
+          make package
+
+      - name: Upload Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TQT-MOD-Build
+          path: |
+            packages/*.deb
+            .theos/obj/*.dylib
